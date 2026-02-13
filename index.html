@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --bg-color: #ffe4e6;
+            --card-bg: #fff0f3;
+            --text-color: #590d22;
+        }
+
+        body {
+            font-family: 'Varela Round', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #888;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .gif-container {
+            margin-bottom: 20px;
+        }
+        
+        .gif-container img {
+            width: 180px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        /* Button Container */
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px; /* Initial padding */
+            font-size: 1.2rem;   /* Initial font size */
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Varela Round', sans-serif;
+            white-space: nowrap; /* Prevent text wrapping */
+        }
+
+        .btn:hover {
+            background-color: #ff2a50;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background-color: #ffb3c1;
+            color: var(--text-color);
+        }
+
+        /* Screen Visibility Logic */
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gifts Section */
+        .gift-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .gift-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100px;
+        }
+
+        .gift-box:hover {
+            transform: translateY(-5px);
+            background: #ffccd5;
+        }
+
+        .gift-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Quiz Styles */
+        .quiz-option {
+            background: #fff;
+            border: 2px solid var(--card-bg);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover { background: var(--card-bg); }
+        
+        /* Gallery Styles */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .photo-card {
+            background: white;
+            padding: 5px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .photo-card img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .caption {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            color: var(--primary-color);
+        }
+
+        /* Letter Styles */
+        .letter-content {
+            background: #fff;
+            padding: 20px;
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        /* Music Control Button */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+            background: #ff2a50;
+        }
+
+        .music-btn.playing {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 77, 109, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Music Control Button -->
+    <button id="music-btn" class="music-btn" onclick="toggleMusic()">🎵</button>
+    
+    <!-- Background Music -->
+    <audio id="bg-music" loop>
+        <source src="/yungkai.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <div id="screen-landing" class="screen active">
+            <div class="gif-container">
+                <img id="main-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaGZ4OGF6d2Z0djF5b2Z6eWJ6eWx4b2Z6eWJ6eWx4b2Z6eWJ6eWx4dyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute Bear">
+            </div>
+            <h1 id="question-text">Allways Will you be mine? 🥺</h1>
+            <p id="sub-text">Life is an incredible journey, and I want to spend every single second of it with you.</p>
+            
+            <div class="buttons">
+                <button id="yes-btn" class="btn" onclick="handleYesClick()">YES</button>
+                <button id="no-btn" class="btn btn-secondary" onclick="handleNoClick()">NO</button>
+            </div>
+        </div>
+
+        <div id="screen-celebration" class="screen">
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Hugging Bears">
+            </div>
+            <h1>Happy Valentine Day Jeno! 💖</h1>
+            <p>Every second with you is a celebration. You are the spark that makes my world so much brighter!</p>
+            <button class="btn" onclick="showScreen('screen-gifts')">SEE MY GIFTS 🎁</button>
+        </div>
+
+        <div id="screen-gifts" class="screen">
+            <h1>Something for You 💝</h1>
+            <p>I prepared a few surprises...</p>
+            <div class="gift-grid">
+                <div class="gift-box" onclick="showScreen('screen-quiz')">
+                    <div class="gift-icon">🧩</div>
+                    <div>Gift 1</div>
+                </div>
+                <div class="gift-box" onclick="showScreen('screen-letter')">
+                    <div class="gift-icon">💌</div>
+                    <div>Gift 2</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <h1 style="font-size: 1.8rem;">Quiz for you 😉</h1>
+            <div id="quiz-container">
+                <div id="q1" class="quiz-step active">
+                    <p>Who is the absolute 'Boss' in this relationship?</p>
+                    <div class="quiz-option" onclick="nextQuestion(1, true)">Obviously You 👑</div>
+                    <div class="quiz-option" onclick="nextQuestion(1, false)">Me</div>
+                    <div class="quiz-option" onclick="nextQuestion(1, false)">My Mom</div>
+                </div>
+                <div id="q2" class="quiz-step" style="display:none;">
+                    <p>What fights a lot in this relationship?</p>
+                    <div class="quiz-option" onclick="nextQuestion(2, false)">Always You</div>
+                    <div class="quiz-option" onclick="nextQuestion(2, true)">No One 🕊️</div>
+                    <div class="quiz-option" onclick="nextQuestion(2, false)">Me</div>
+                </div>
+                <div id="q3" class="quiz-step" style="display:none;">
+                    <p>Where do I plan to spend the rest of my life?</p>
+                    <div class="quiz-option" onclick="nextQuestion(3, false)">Paris</div>
+                    <div class="quiz-option" onclick="nextQuestion(3, true)">In Your Heart ❤️</div>
+                    <div class="quiz-option" onclick="nextQuestion(3, false)">On Mars</div>
+                </div>
+                <div id="quiz-success" style="display:none;">
+                    <div class="gif-container">
+                        <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Happy Cat">
+                    </div>
+                    <h2>Yay! You passed!</h2>
+                    <p>You really know our love well! 😘</p>
+                    <button class="btn" onclick="showScreen('screen-gifts')">Back to Gifts</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-letter" class="screen">
+            <h1>A Letter For You 💌</h1>
+            <div class="letter-content">
+                <p><strong>My Babe,</strong></p>
+                <p>Thank you for being my person. I want to hold your hand through every season of life. You are my home, my joy, and my everything.</p>
+                <p>I am so sorry for irritating you sometimes (okay, a lot of times), but no one can replace you from my heart.</p>
+                <p>I love you more than code, coffee, and sleep.</p>
+                <br>
+                <p style="text-align: right;"><strong>Forever yours, Beni ❤️</strong></p>
+            </div>
+            <button class="btn" onclick="showScreen('screen-gifts')">Back to Gifts</button>
+            <br>
+            <button class="btn btn-secondary" onclick="showScreen('screen-final')">One Last Thing...</button>
+        </div>
+
+        <div id="screen-gallery" class="screen">
+            <h1>Look at this cutie 🥰</h1>
+            <div class="gallery-grid">
+                <div class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300" alt="Photo">
+                    <div class="caption">Sweet Hello</div>
+                </div>
+                <div class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=300" alt="Photo">
+                    <div class="caption">True Smile</div>
+                </div>
+                <div class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" alt="Photo">
+                    <div class="caption">Perfect Day</div>
+                </div>
+                <div class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300" alt="Photo">
+                    <div class="caption">Only Us</div>
+                </div>
+                <div class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1506956191951-7a88da4435e5?w=300" alt="Photo">
+                    <div class="caption">My Home</div>
+                </div>
+                <div class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1524638431109-93d95c968f03?w=300" alt="Photo">
+                    <div class="caption">Forever Us</div>
+                </div>
+            </div>
+            <button class="btn" style="margin-top: 20px;" onclick="showScreen('screen-gifts')">Back to Gifts</button>
+            <br>
+            <button class="btn btn-secondary" onclick="showScreen('screen-final')">One Last Thing...</button>
+        </div>
+
+        <div id="screen-final" class="screen">
+            <h1>You are my forever ♾️❤️</h1>
+            <div class="gif-container">
+                 <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdXBneHQ0dThqNGU1ZXdtdmViemp3b3NkODR6MzNsZXVvMTd1bnIweiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/IzXiddo2twMmdmU8Lv/giphy.gif" alt="Love">
+            </div>
+            <p>No matter where life takes us, my heart will always choose you. Thank you for being my peace, my smile, my love.</p>
+            <p><strong>Happy Valentine's Day!</strong></p>
+            <button class="btn" onclick="location.reload()">Start Over ↺</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Navigation Logic ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // --- No Button Logic (With Growth Effect) ---
+        let noClickCount = 0;
+        let yesScale = 1; // To track the size
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const mainGif = document.getElementById('main-gif');
+        const questionText = document.getElementById('question-text');
+        
+        function handleNoClick() {
+            noClickCount++;
+            
+            // 1. INCREASE YES BUTTON SIZE
+            yesScale += 0.4; // Grows by 40% each click
+            yesBtn.style.transform = `scale(${yesScale})`;
+            
+            // 2. CHANGE TEXT & GIFS
+            if (noClickCount === 1) {
+                questionText.innerText = "Think again 🙄";
+                mainGif.src = "https://media.giphy.com/media/J1XSaMzkdlqDl89NVf/giphy.gif"; // Skeptical bear
+            } else if (noClickCount === 2) {
+                questionText.innerText = "Are you sure? 🥺";
+                mainGif.src = "https://media.giphy.com/media/d2lcHJTG5Tscg/giphy.gif"; // Crying
+            } else if (noClickCount === 3) {
+                questionText.innerText = "See this... 😭";
+                mainGif.src = "https://media.giphy.com/media/L95W4wv8nnb9K/giphy.gif"; // Crying cat
+            } else if (noClickCount === 4) {
+                questionText.innerText = "Last chance! 💔";
+                noBtn.innerText = "Okay...";
+            } else {
+                // If they keep clicking, remove No button
+                noBtn.style.display = 'none';
+                questionText.innerText = "You have no choice! 😈";
+            }
+        }
+
+        // --- Yes Button Logic ---
+        function handleYesClick() {
+            // Trigger Confetti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+            
+            // Wait a bit then show celebration
+            setTimeout(() => {
+                showScreen('screen-celebration');
+            }, 800);
+        }
+
+        // --- Quiz Logic ---
+        function nextQuestion(qNum, isCorrect) {
+            if (!isCorrect) {
+                alert("Wrong answer! Try again 😜");
+                return;
+            }
+            
+            // Hide current question
+            document.getElementById('q' + qNum).style.display = 'none';
+            
+            // Show next or success
+            if (qNum === 3) {
+                document.getElementById('quiz-success').style.display = 'block';
+                // More confetti for winning quiz
+                confetti({
+                    particleCount: 150,
+                    spread: 100,
+                    origin: { y: 0.6 },
+                    colors: ['#ff4d6d', '#ffb3c1']
+                });
+            } else {
+                document.getElementById('q' + (qNum + 1)).style.display = 'block';
+            }
+        }
+
+        // --- Music Control ---
+        const musicBtn = document.getElementById('music-btn');
+        const bgMusic = document.getElementById('bg-music');
+        let isMusicPlaying = false;
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicBtn.innerHTML = '🎵';
+                musicBtn.classList.remove('playing');
+            } else {
+                bgMusic.play().catch(e => {
+                    console.log('Audio play failed:', e);
+                    alert('Click anywhere on the page first to enable audio!');
+                });
+                musicBtn.innerHTML = '🎶';
+                musicBtn.classList.add('playing');
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // Allow music to start on first user interaction
+        document.body.addEventListener('click', function() {
+            if (!isMusicPlaying && !bgMusic.paused) {
+                // Music is ready to play
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
